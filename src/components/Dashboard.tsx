@@ -77,7 +77,7 @@ export function Dashboard() {
     void (async () => {
       const stored = getSessionEmail();
       if (!stored) {
-        if (!cancelled) setBooting(false);
+        setBooting(false);
         return;
       }
 
@@ -101,7 +101,7 @@ export function Dashboard() {
           );
         }
       } finally {
-        if (!cancelled) setBooting(false);
+        setBooting(false);
       }
     })();
 
