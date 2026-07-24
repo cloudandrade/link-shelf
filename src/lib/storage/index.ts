@@ -4,9 +4,34 @@ import type { DataStore } from "@/lib/storage/types";
 
 export type StorageDriver = "json" | "mongo";
 
+let loggedDriver: StorageDriver | null = null;
+
 export function getStorageDriver(): StorageDriver {
   const uri = process.env.MONGODB_URI?.trim();
-  return uri ? "mongo" : "json";
+  const onVercel = process.env.VERCEL === "1";
+
+  if (uri) {
+    if (loggedDriver !== "mongo") {
+      console.log("[storage] Usando mongo-store (MONGODB_URI definida).");
+      loggedDriver = "mongo";
+    }
+    return "mongo";
+  }
+
+  if (onVercel || process.env.NODE_ENV === "production") {
+    const message =
+      "MONGODB_URI não está definida no ambiente. No Vercel, configure a variável em Project Settings → Environment Variables e faça um novo deploy.";
+    console.error("[storage] Mongo obrigatório neste ambiente —", message);
+    throw new Error(message);
+  }
+
+  if (loggedDriver !== "json") {
+    console.warn(
+      "[storage] MONGODB_URI ausente — usando json-store local (data/db.json).",
+    );
+    loggedDriver = "json";
+  }
+  return "json";
 }
 
 export function getStore(): DataStore {
